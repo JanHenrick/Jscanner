@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>JScanner — Scan &amp; Convert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M3 9h18M9 21V9"/>
+      </svg>
+    </span>
+    Jscanner
+  </div>
+  <div class="tag">scan · convert</div>
+</header>
+
+<main class="app">
+
+  <nav class="tabs" role="tablist" aria-label="Tool selection">
+    <button class="tab active" data-tab="scan" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V4a1 1 0 0 1 1-1h3M21 7V4a1 1 0 0 0-1-1h-3M3 17v3a1 1 0 0 0 1 1h3M21 17v3a1 1 0 0 1-1 1h-3"/><circle cx="12" cy="12" r="3"/></svg>
+      Scan
+    </button>
+    <button class="tab" data-tab="convert" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 16V4M7 4l-3 3M7 4l3 3M17 8v12M17 20l3-3M17 20l-3-3"/></svg>
+      Convert
+    </button>
+  </nav>
+
+  <!-- ============ SCAN PANEL ============ -->
+  <section class="panel" id="panel-scan">
+    <div class="card">
+      <div class="card-head">
+        <h2>Scan a document</h2>
+        <p>Take a photo or upload one — JScanner will straighten, crop and clean it up.</p>
+      </div>
+
+      <div class="drop-zone" id="scan-dropzone">
+        <input type="file" id="scan-file-input" accept="image/*" capture="environment" hidden>
+        <div class="drop-empty" id="scan-empty-state">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L16 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <p><strong>Tap to take a photo</strong> or drag an image here</p>
+          <span class="hint">JPG, PNG · works great on mobile camera</span>
+        </div>
+
+        <div class="preview-wrap" id="scan-preview-wrap" hidden>
+          <img id="scan-preview-img" alt="Document preview">
+          <div class="scan-sweep" id="scan-sweep"></div>
+        </div>
+      </div>
+
+      <div class="controls" id="scan-controls" hidden>
+        <div class="control-group">
+          <label class="control-label">Mode</label>
+          <div class="seg" id="mode-seg">
+            <button class="seg-btn active" data-mode="color">Color</button>
+            <button class="seg-btn" data-mode="gray">Grayscale</button>
+            <button class="seg-btn" data-mode="bw">B &amp; W</button>
+          </div>
+        </div>
+        <div class="control-group toggle-row">
+          <label class="control-label" for="autocrop-toggle">Auto-detect edges &amp; straighten</label>
+          <input type="checkbox" id="autocrop-toggle" checked>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="scan-retake-btn">Retake</button>
+          <button class="btn btn-primary" id="scan-enhance-btn">
+            <span class="btn-label">Enhance scan</span>
+            <span class="spinner" hidden></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="result-row" id="scan-result-row" hidden>
+        <p class="result-label">Done — ready to save</p>
+        <div class="btn-row">
+          <a class="btn btn-secondary" id="scan-download-img" download="scan.jpg">Download image</a>
+          <button class="btn btn-primary" id="scan-download-pdf">Download as PDF</button>
+        </div>
+      </div>
+
+      <p class="error-msg" id="scan-error" hidden></p>
+    </div>
+  </section>
+
+  <!-- ============ CONVERT PANEL ============ -->
+  <section class="panel hidden-panel" id="panel-convert">
+    <div class="card">
+      <div class="card-head">
+        <h2>Convert a file</h2>
+        <p>Upload an image, Word, Excel or PDF file and choose what to turn it into.</p>
+      </div>
+
+      <div class="drop-zone" id="convert-dropzone">
+        <input type="file" id="convert-file-input" accept=".jpg,.jpeg,.png,.bmp,.webp,.doc,.docx,.xls,.xlsx,.pdf" hidden>
+        <div class="drop-empty" id="convert-empty-state">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <p><strong>Tap to choose a file</strong> or drag it here</p>
+          <span class="hint">Image · Word (.docx) · Excel (.xlsx) · PDF</span>
+        </div>
+        <div class="file-chip" id="convert-file-chip" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span id="convert-file-name">filename.pdf</span>
+          <button id="convert-file-clear" aria-label="Remove file">&times;</button>
+        </div>
+      </div>
+
+      <div class="control-group" id="convert-target-group" hidden>
+        <label class="control-label">Convert to</label>
+        <div class="seg" id="target-seg"></div>
+      </div>
+
+      <div class="btn-row" id="convert-action-row" hidden>
+        <button class="btn btn-primary btn-wide" id="convert-go-btn">
+          <span class="btn-label">Convert &amp; download</span>
+          <span class="spinner" hidden></span>
+        </button>
+      </div>
+
+      <p class="error-msg" id="convert-error" hidden></p>
+    </div>
+
+    <div class="grid-card">
+      <div class="grid-item"><span class="mono">IMG</span><svg class="arrow" viewBox="0 0 24 24" width="14" height="14"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="mono">PDF · WORD · EXCEL</span></div>
+      <div class="grid-item"><span class="mono">WORD</span><svg class="arrow" viewBox="0 0 24 24" width="14" height="14"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="mono">PDF · EXCEL</span></div>
+      <div class="grid-item"><span class="mono">EXCEL</span><svg class="arrow" viewBox="0 0 24 24" width="14" height="14"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="mono">PDF · WORD</span></div>
+      <div class="grid-item"><span class="mono">PDF</span><svg class="arrow" viewBox="0 0 24 24" width="14" height="14"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="mono">WORD · EXCEL</span></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
